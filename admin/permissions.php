@@ -25,7 +25,7 @@ require_once __DIR__ . '/admin_header.php';
 require_once XOOPS_ROOT_PATH . '/class/xoopsformloader.php';
 
 $moduleAdmin = Admin::getInstance();
-$moduleAdmin->displayNavigation('permissions.php');
+$moduleWorkspace->navigation($moduleAdmin, 'permissions.php');
 
 $helper = Helper::getHelper('xtracy');
 $permHelper = new Permission();

@@ -12,6 +12,12 @@ All notable changes to the xTracy module are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses semantic versioning.
 
+## [Unreleased]
+
+### Added
+
+- On XOOPS 2.8 the administration uses the shared design of ModuleTools: tabs, search and the same look as other modules. On XOOPS 2.7 it stays as it was.
+
 ## [1.0.0-Beta1] - 2026-08-08
 
 First release. xTracy hands PHP's error and exception handlers to

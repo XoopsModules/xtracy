@@ -26,6 +26,7 @@ $modversion['nickname']      = 'mamba';
 $modversion['credits']       = 'The XOOPS Project. Admin scaffolding derived from xWhoops by Richard Griffith (geekwright).';
 $modversion['license']       = 'GNU GPL 2 or later';
 $modversion['license_url']   = 'https://www.gnu.org/licenses/gpl-2.0.html';
+$modversion['module_github_repository'] = 'XoopsModules27x/xtracy';
 $modversion['official']      = 0;
 $modversion['dirname']       = basename(__DIR__);
 $modversion['image']         = 'assets/images/logoModule.png';
@@ -70,3 +71,8 @@ $modversion['helpsection'] = [
     ['name' => _MI_XTRACY_LICENSE, 'link' => 'page=license'],
     ['name' => _MI_XTRACY_SUPPORT, 'link' => 'page=support'],
 ];
+
+// Preferences of the shared administration: look, keyboard shortcuts, order of the tabs
+if (class_exists(\Xoops\ModuleTools\Admin\ModuleWorkspace::class)) {
+    \Xoops\ModuleTools\Admin\Workspace::register($modversion, 'admin/workspace-tools.php');
+}
