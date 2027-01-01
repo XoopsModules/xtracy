@@ -18,7 +18,7 @@ What that buys you, concretely:
   several frames above where the exception surfaced.
 - **The request beside the error.** Parameters, session, constants, included files. Most
   "works on my machine" bugs are visible right there.
-- **Your SQL too**, if XoopsLogger is enabled — usually where the answer actually is.
+- **Your SQL too**, with time and errors — usually where the answer actually is.
 - **`bdump()` instead of `echo`.** Send a value to the debug bar rather than into the page,
   so inspecting a variable does not wreck the layout you are building.
 - **It cannot leak.** Tracy shows source, paths and superglobals, so it appears only for an
@@ -33,7 +33,7 @@ accident.
 ---
 
 The rest of this document is a working tutorial: install the library, switch Tracy on,
-break something on purpose, and read what comes back. It assumes a XOOPS 2.7.3+ development
+break something on purpose, and read what comes back. It assumes a XOOPS 2.7.7+ development
 site you are willing to break. Do not follow it on a live one.
 
 ---
@@ -42,10 +42,38 @@ site you are willing to break. Do not follow it on a live one.
 
 Tracy is not shipped with the module. It goes where the site keeps its other libraries:
 
+**Look first: is there already a `composer.json` in `xoops_lib`?** If it was made for the XOOPS
+version that you have now, keep it, skip the copies and only add the line. An older one makes
+Composer exchange the libraries of XOOPS for older versions: rename `composer.json` and
+`composer.lock`, then go on with the copies. The start page of xTracy compares the files and
+shows the right commands for your site.
+
+In the folder `xoops_lib`, copy the list of the XOOPS libraries:
+
 ```
 cd /path/to/your/site/xoops_lib
-composer require tracy/tracy
+cp composer.dist.json composer.json
+cp composer.dist.lock composer.lock
 ```
+
+Open `composer.json` and add Tracy directly below `"require": {`:
+
+```json
+"tracy/tracy": "^2.13",
+```
+
+Then run Composer:
+
+```
+composer update tracy/tracy --no-dev
+```
+
+**Do not use `composer require` here without `composer.json`.** XOOPS ships only
+`composer.dist.json`. Composer would take Tracy for the only library that is wanted and
+delete all libraries of XOOPS. `composer update` refuses to work without `composer.json`, so
+it can do no harm. The lock file keeps the versions that XOOPS was tested with.
+
+Look at these files again after each update of XOOPS. On Windows, use `copy` instead of `cp`, and `cd /d` to change to another drive.
 
 You should end up with `xoops_lib/vendor/tracy/tracy`. The module finds it there without
 being told where to look; it also checks `class/libraries/vendor` for older layouts.
@@ -118,8 +146,9 @@ Four regions, and they answer different questions:
 | Call stack | How the request reached that line — click a frame to see its code |
 | Environment | What the request looked like: parameters, session, constants, included files |
 
-If XoopsLogger is enabled, the SQL it recorded appears in the environment section too,
-which is often where the real answer is.
+The section "Database queries" lists the queries of the request, the newest 200, with time
+and errors. That is often where the real answer is. The values of passwords, tokens and keys
+are hidden on the whole page.
 
 ## 7. Dumping values
 
@@ -139,7 +168,9 @@ own check — `function_exists('bdump')` for `bdump()`, `function_exists('dump')
 
 ## When Tracy does not appear
 
-The site tells you why rather than leaving you to guess. XOOPS publishes four constants on
+Open the start page of xTracy in the administration: it shows what is still to do.
+
+The site tells you why, too. XOOPS publishes four constants on
 every request:
 
 | Constant | Meaning |

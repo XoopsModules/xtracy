@@ -1,6 +1,18 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Call to method checkPermission\(\) on an unknown class Xmf\\Module\\Helper\\Permission\.$#'
+			identifier: class.notFound
+			count: 1
+			path: admin/index.php
+
+		-
+			message: '#^Instantiated class Xmf\\Module\\Helper\\Permission not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: admin/index.php
+
+		-
 			message: '#^Call to static method getInstance\(\) on an unknown class Xmf\\Module\\Admin\.$#'
 			identifier: class.notFound
 			count: 1

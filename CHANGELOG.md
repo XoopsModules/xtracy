@@ -12,6 +12,24 @@ All notable changes to the xTracy module are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses semantic versioning.
 
+## [1.0.0-Beta2] - 2027-01-01
+
+### Added
+
+- The start page of the administration is a check list: the Tracy library, the error page, your permission and `debug.php`. It shows the exact commands for your site.
+- The error page has a section "Database queries" with the time and the errors of each query. It works without the debug mode of XOOPS.
+- On XOOPS 2.8 the administration uses the shared design of ModuleTools: tabs, search and the same look as other modules. On XOOPS 2.7 it stays as it was.
+- A release package (ZIP) for each version.
+
+### Changed
+
+- The values of passwords, tokens and keys are hidden on the error page.
+- Requires XOOPS 2.7.7 or later.
+
+### Fixed
+
+- The instructions for installing Tracy no longer use `composer require`. Without `composer.json`, which XOOPS does not ship, that command deletes the other libraries of XOOPS. Now you copy `composer.dist.json` and its lock file, add one line and run `composer update`.
+
 ## [1.0.0-Beta1] - 2026-08-08
 
 First release. xTracy hands PHP's error and exception handlers to

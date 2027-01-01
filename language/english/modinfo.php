@@ -2,7 +2,7 @@
 defined('XOOPS_ROOT_PATH') || exit('Restricted access');
 
 define('_MI_XTRACY_NAME', 'Tracy error screen');
-define('_MI_XTRACY_DESC', "Replaces the XOOPS error page with nette/tracy for developers. Installing this module claims the error screen; it takes effect once xoops_data/data/debug.php is enabled. Install the library into xoops_lib with: composer require tracy/tracy");
+define('_MI_XTRACY_DESC', "Replaces the XOOPS error page with nette/tracy for developers. Installing this module claims the error screen; its start page shows what is still to do. The Tracy library is not included.");
 
 define('_MI_XTRACY_HOME', 'Home');
 define('_MI_XTRACY_ABOUT', 'About');

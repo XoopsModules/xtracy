@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 /**
- * xtracy — Tracy error screen provider for XOOPS 2.7.3+
+ * xtracy — Tracy error screen provider for XOOPS 2.7.7+
  *
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -113,6 +113,22 @@ class XtracyCorePreload extends XoopsPreloadItem
         return $permissionHelper->checkPermission(self::PERMISSION_NAME, self::PERMISSION_ITEM_ID, false);
     }
 
+    /** Show the queries of the request on the error page, and hide the values of passwords and keys there. */
+    private static function prepareErrorPage(): void
+    {
+        require_once __DIR__ . '/../class/ErrorPage.php';
+
+        $blueScreen = \Tracy\Debugger::getBlueScreen();
+        $blueScreen->scrubber = static fn (string $key, mixed $value): bool => \XoopsModules\Xtracy\ErrorPage::hides($key, $value);
+
+        $logger = class_exists('XoopsLogger', false) ? \XoopsLogger::getInstance() : null;
+        if (is_object($logger) && method_exists($logger, 'addLogger')) {
+            $page = new \XoopsModules\Xtracy\ErrorPage(is_array($logger->queries ?? null) ? $logger->queries : []);
+            $logger->addLogger($page);
+            $blueScreen->addPanel($page->panel(...));
+        }
+    }
+
     /**
      * Work out what should happen to Tracy, and do it.
      *
@@ -156,8 +172,7 @@ class XtracyCorePreload extends XoopsPreloadItem
         }
 
         // Three-state. null / absent means "auto": run whenever the library is present.
-        // That is what makes a plain `composer require tracy/tracy` sufficient, with no
-        // second edit to debug.php. Normalised here, in the module that gives the value
+        // So installing the library is sufficient, with no second edit to debug.php. Normalised here, in the module that gives the value
         // meaning -- core passes the block through without reading it.
         $wanted = $settings['enabled'] ?? null;
         $wanted = is_bool($wanted) ? $wanted : null;
@@ -181,11 +196,11 @@ class XtracyCorePreload extends XoopsPreloadItem
 
         if (! $installed && ! class_exists(\Tracy\Debugger::class)) {
             if (true === $wanted) {
-                $message = 'Tracy is enabled in debug.php but tracy/tracy is not installed.';
+                $message = 'Tracy is enabled in debug.php, but the library is not installed. The administration of xTracy shows how to install it.';
 
                 return 'missing';
             }
-            $message = 'Tracy is not installed (composer require tracy/tracy).';
+            $message = 'The Tracy library is not installed. The administration of xTracy shows how to install it.';
 
             return 'disabled';
         }
@@ -270,6 +285,8 @@ class XtracyCorePreload extends XoopsPreloadItem
             \Tracy\Debugger::$strictMode = true === ($settings['strict_mode'] ?? false);
             \Tracy\Debugger::$showBar = false !== ($settings['show_bar'] ?? true);
             \Tracy\Debugger::$logSeverity = (int) ($settings['log_severity'] ?? E_WARNING);
+
+            self::prepareErrorPage();
 
             \Tracy\Debugger::enable($mode, '' !== $logDirectory ? $logDirectory : null);
         } catch (\Throwable $e) {

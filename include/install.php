@@ -116,8 +116,8 @@ function xoops_module_install_xtracy($module): bool
         $module->setMessage(
             'This module now owns the error screen, and the webmaster group may see it. It '
             . 'takes effect once xoops_data/data/debug.php exists and is enabled — Admin → '
-            . 'Preferences → Debug Mode alone does not activate it. Install the library '
-            . 'with: composer require tracy/tracy'
+            . 'Preferences → Debug Mode alone does not activate it. The start page of '
+            . 'the module shows what is still to do, such as installing the Tracy library.'
         );
 
         return true;

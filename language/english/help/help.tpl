@@ -18,7 +18,7 @@
     <h4 class="odd">REQUIREMENTS</h4> <br>
     <div class="even">
     <ul>
-        <li>XOOPS <strong>2.7.3</strong> or later. This is a hard requirement, not a
+        <li>XOOPS <strong>2.7.7</strong> or later. This is a hard requirement, not a
             recommendation: the whole module is an answer to the core's
             <code>core.debug.errorscreen</code> event, so on an older core it would install
             and then do nothing. Installation checks for the event itself and refuses with
@@ -31,12 +31,21 @@
     <h4 class="odd">INSTALL/UNINSTALL</h4>
 
     <div class="even">
-        <br> <br> To add <strong>xTracy</strong> to your XOOPS 2.7.3+ site, follow these steps<br> <br>
+        <br> <br> To add <strong>xTracy</strong> to your XOOPS 2.7.7+ site, follow these steps<br> <br>
 
     <ul>
         <li>install the Tracy library into your XOOPS library directory:
-            <code>composer require tracy/tracy</code> run inside <code>xoops_lib</code>.
-            Tracy lives with the site's other libraries, not inside this module.</li>
+            Is there already a <code>composer.json</code>? If it was made for the XOOPS version that you have now, keep it and
+            only add the line below. Rename an older one and its <code>composer.lock</code> first.
+            <pre>cd xoops_lib
+cp composer.dist.json composer.json
+cp composer.dist.lock composer.lock</pre>
+            Open <code>composer.json</code>, add <code>"tracy/tracy": "^2.13",</code> directly below <code>"require": <{ldelim}></code>, and run
+            <pre>composer update tracy/tracy --no-dev</pre>
+            Do not use <code>composer require</code> without <code>composer.json</code>: it deletes all libraries of XOOPS.
+            The start page of this module shows the commands for your site.
+            An older <code>composer.json</code> would exchange the libraries of XOOPS for older versions. So do the same
+            again after each update of XOOPS.</li>
         <li>download the distribution archive of your choice</li>
         <li>extract the archive into your system's modules directory</li>
         <li>rename the new directory to <code>xtracy</code></li>
@@ -110,15 +119,16 @@
         <li><em>environment and details</em> holds request parameters, session contents,
             constants, included files and the rest of the request's state</li>
     </ul>
-    Note: if the XoopsLogger is enabled, MySQL queries appear in the environment section.
+    The section <em>Database queries</em> lists the queries of the request with their time and errors.
+    The values of passwords, tokens and keys are hidden.
     </p>
     <p>
         Tracy's debug bar sits in the corner of every page it is active on, showing request
         time, memory and any dumps you have made with <code>bdump()</code>.
     </p>
     <p>
-        If something is not appearing, the site's own diagnostics will say why rather than
-        leaving you guessing: XOOPS publishes <code>XOOPS_ERROR_SCREEN_STATUS</code> and
+        If something is not appearing, open the start page of this module: it shows what is still to do.
+        The site's own diagnostics say why, too: XOOPS publishes <code>XOOPS_ERROR_SCREEN_STATUS</code> and
         <code>XOOPS_ERROR_SCREEN_MESSAGE</code> on every request, with values such as
         <code>active</code>, <code>dormant</code>, <code>disabled</code>,
         <code>missing</code> (the library is explicitly enabled but not installed, or could
@@ -152,10 +162,10 @@
 
     <h4 class="odd">DEVELOPMENT</h4> <br>
     <p class="even">
-        This module is Open Source and we would love your help in making it better! You can fork this module on <a href="https://github.com/XoopsModules27x/xtracy" target="_blank">GitHub</a><br><br>
+        This module is Open Source and we would love your help in making it better! You can fork this module on <a href="https://github.com/XoopsModules/xtracy" target="_blank">GitHub</a><br><br>
         But there is more happening on GitHub:<br><br>
         - <a href="https://github.com/xoops" target="_blank">XOOPS Core</a> <br>
-        - <a href="https://github.com/XoopsModules27x" target="_blank">XOOPS Modules</a><br>
+        - <a href="https://github.com/XoopsModules" target="_blank">XOOPS Modules</a><br>
         - <a href="https://github.com/XoopsThemes" target="_blank">XOOPS Themes</a><br><br>
         Go check it out, and <strong>GET INVOLVED</strong>
 

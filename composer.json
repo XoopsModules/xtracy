@@ -1,9 +1,9 @@
 {
     "name": "xoops/xtracy",
     "type": "xoops-module",
-    "description": "Tracy error screen provider for XOOPS 2.7.3+",
+    "description": "Tracy error screen provider for XOOPS 2.7.7+",
     "keywords": ["xoops", "xoops-module", "tracy", "debug", "error-handler"],
-    "homepage": "https://github.com/XoopsModules27x/xtracy",
+    "homepage": "https://github.com/XoopsModules/xtracy",
     "license": "GPL-2.0-or-later",
     "authors": [
         {
@@ -13,12 +13,14 @@
         }
     ],
     "support": {
-        "issues": "https://github.com/XoopsModules27x/xtracy/issues",
-        "source": "https://github.com/XoopsModules27x/xtracy"
+        "issues": "https://github.com/XoopsModules/xtracy/issues",
+        "source": "https://github.com/XoopsModules/xtracy"
     },
     "require": {
-        "php": ">=8.2",
-        "tracy/tracy": "^2.10"
+        "php": ">=8.2"
+    },
+    "suggest": {
+        "tracy/tracy": "The library that shows the errors. Add it to the libraries of XOOPS in xoops_lib, see README.md"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.64",
@@ -29,7 +31,8 @@
         "phpunit/phpunit": "^10.5 || ^11.0",
         "rector/rector": "^2.0",
         "xoops/rector-xoops": "^1.0@alpha",
-        "roave/security-advisories": "dev-master"
+        "roave/security-advisories": "dev-master",
+        "tracy/tracy": "^2.10"
     },
     "config": {
         "sort-packages": true,
