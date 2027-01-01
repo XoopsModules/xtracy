@@ -29,9 +29,12 @@ define('_MA_XTRACY_INACTIVE', 'Everything is set up, but Tracy is not active. XO
 define('_MA_XTRACY_DONE', 'Done');
 define('_MA_XTRACY_OPEN', 'To do');
 define('_MA_XTRACY_STEP_LIBRARY', 'The Tracy library is installed');
-define('_MA_XTRACY_STEP_LIBRARY_FIX', 'Add it to the libraries of XOOPS. Run these commands on the computer with your site. You need Composer.');
-define('_MA_XTRACY_LIBRARY_WARNING', 'Never run Composer in this folder without composer.json. It would delete all libraries of XOOPS.');
-define('_MA_XTRACY_LIBRARY_AGAIN', 'After each update of XOOPS: copy the files again and install Tracy again.');
+define('_MA_XTRACY_STEP_LIBRARY_FIX', 'Add it to the libraries of XOOPS with Composer, on the computer with your site.');
+define('_MA_XTRACY_LIBRARY_COPY', 'Copy the list of the XOOPS libraries:');
+define('_MA_XTRACY_LIBRARY_LINE', 'Open composer.json in this folder and add this line directly below "require": {');
+define('_MA_XTRACY_LIBRARY_RUN', 'Run Composer:');
+define('_MA_XTRACY_LIBRARY_WARNING', 'Do not use "composer require" in this folder without composer.json. It would delete all libraries of XOOPS.');
+define('_MA_XTRACY_LIBRARY_AGAIN', 'After each update of XOOPS: delete composer.json and composer.lock, and do these steps again.');
 define('_MA_XTRACY_LIBRARY_NO_LIST', 'The file composer.dist.json of XOOPS is missing beside the folder vendor. Copy it from the XOOPS package first. Do not run Composer without it.');
 define('_MA_XTRACY_STEP_OWNER', 'This module is responsible for the error page');
 define('_MA_XTRACY_STEP_OWNER_FIX', 'At the moment it is "%s". Deactivate that module and update this one, or name xtracy in debug.php under error_screen.');

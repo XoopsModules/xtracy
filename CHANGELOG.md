@@ -28,7 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- The instructions for installing Tracy now start with copying `composer.dist.json` and `composer.dist.lock` of XOOPS. Without these copies, Composer deletes the other libraries of XOOPS.
+- The instructions for installing Tracy no longer use `composer require`. Without `composer.json`, which XOOPS does not ship, that command deletes the other libraries of XOOPS. Now you copy `composer.dist.json` and its lock file, add one line and run `composer update`.
 
 ## [1.0.0-Beta1] - 2026-08-08
 

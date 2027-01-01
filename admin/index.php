@@ -64,14 +64,18 @@ if ($active) {
         echo '<li><strong>' . $esc($done ? _MA_XTRACY_DONE : _MA_XTRACY_OPEN) . ':</strong> ' . $esc((string) constant($name));
         if (! $done) {
             $fix = (string) constant($name . '_FIX');
-            $commands = 'library' === $step ? Setup::commands($vendor) : [];
-            if ('library' === $step && [] === $commands) {
+            $commands = 'library' === $step ? Setup::commands($vendor) : null;
+            if ('library' === $step && null === $commands) {
                 $fix = _MA_XTRACY_LIBRARY_NO_LIST;
             }
             $value = ['owner' => $owner, 'config' => constant('XOOPS_VAR_PATH') . '/data'][$step] ?? null;
             echo '<p>' . $esc(null === $value ? $fix : sprintf($fix, $value)) . '</p>';
-            if ([] !== $commands) {
-                echo '<pre>' . $esc(implode("\n", $commands)) . '</pre><p>' . $esc(_MA_XTRACY_LIBRARY_WARNING) . '</p><p>' . $esc(_MA_XTRACY_LIBRARY_AGAIN) . '</p>';
+            if (null !== $commands) {
+                if ([] !== $commands['copy']) {
+                    echo '<p>' . $esc(_MA_XTRACY_LIBRARY_COPY) . '</p><pre>' . $esc(implode("\n", $commands['copy'])) . '</pre>';
+                }
+                echo '<p>' . $esc(_MA_XTRACY_LIBRARY_LINE) . '</p><pre>' . $esc(Setup::REQUIRE_LINE) . '</pre><p>' . $esc(_MA_XTRACY_LIBRARY_RUN) . '</p><pre>' . $esc($commands['run']) . '</pre><p>'
+                    . $esc(_MA_XTRACY_LIBRARY_WARNING) . '</p><p>' . $esc(_MA_XTRACY_LIBRARY_AGAIN) . '</p>';
             }
         }
         echo '</li>';

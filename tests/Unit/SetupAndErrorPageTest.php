@@ -37,21 +37,25 @@ final class SetupAndErrorPageTest extends TestCase
     public function testComposerNeverRunsWithoutTheListOfXoops(): void
     {
         $vendor = $this->dir . '/vendor';
-        self::assertSame([], Setup::commands($vendor), 'no list, no command: Composer would delete all other libraries');
-        self::assertSame([], Setup::commands(''));
+        self::assertNull(Setup::commands($vendor), 'no list, no command: Composer would delete all other libraries');
+        self::assertNull(Setup::commands(''));
 
         touch($this->dir . '/composer.dist.json');
-        touch($this->dir . '/composer.dist.lock');
         self::assertSame([
-            'cd "' . $this->dir . '"',
-            'cp composer.dist.json composer.json',
-            'cp composer.dist.lock composer.lock',
-            'composer require tracy/tracy',
-        ], Setup::commands($vendor, 'cp'));
+            'copy' => ['cp "' . $this->dir . '/composer.dist.json" "' . $this->dir . '/composer.json"'],
+            'run' => 'composer update --no-dev --working-dir="' . $this->dir . '"',
+        ], Setup::commands($vendor, false));
+        touch($this->dir . '/composer.dist.lock');
+        $commands = Setup::commands($vendor, true);
+        self::assertIsArray($commands);
+        self::assertCount(2, $commands['copy']);
+        self::assertStringEndsWith('\\composer.dist.lock" "' . str_replace('/', '\\', $this->dir) . '\\composer.lock"', $commands['copy'][1]);
+        self::assertStringStartsWith('composer update tracy/tracy --no-dev', $commands['run']);
 
         // The developer's own list must not be overwritten
         touch($this->dir . '/composer.json');
-        self::assertSame(['cd "' . $this->dir . '"', 'composer require tracy/tracy'], Setup::commands($vendor));
+        touch($this->dir . '/composer.lock');
+        self::assertSame(['copy' => [], 'run' => 'composer update tracy/tracy --no-dev --working-dir="' . $this->dir . '"'], Setup::commands($vendor, false));
     }
 
     public function testTheVersionOfTheLibraryIsRead(): void
@@ -83,11 +87,11 @@ final class SetupAndErrorPageTest extends TestCase
         $root = dirname(__DIR__, 2);
         foreach (['README.md', 'docs/TUTORIAL.md', 'docs/install.txt', 'language/english/help/help.tpl'] as $file) {
             $text = (string) file_get_contents($root . '/' . $file);
-            $command = strpos($text, 'composer require tracy/tracy');
-            self::assertIsInt($command, $file);
-            $before = substr($text, 0, $command);
-            self::assertStringContainsString('composer.dist.json composer.json', $before, $file);
-            self::assertStringContainsString('composer.dist.lock composer.lock', $before, $file);
+            self::assertStringNotContainsString('composer require tracy', $text, $file);
+            self::assertStringContainsString('composer.dist.json composer.json', $text, $file);
+            self::assertStringContainsString('composer.dist.lock composer.lock', $text, $file);
+            self::assertStringContainsString(Setup::REQUIRE_LINE, $text, $file);
+            self::assertStringContainsString('composer update tracy/tracy --no-dev', $text, $file);
         }
         foreach (['preloads/core.php', 'include/install.php', 'language/english/modinfo.php'] as $file) {
             self::assertStringNotContainsString('composer require', (string) file_get_contents($root . '/' . $file), $file);

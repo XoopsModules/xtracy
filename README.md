@@ -71,20 +71,34 @@ This module is that answer for Tracy. Its owner token is its own dirname, `xtrac
 **1. Install the library.** Tracy lives with the site's other libraries, not inside this
 module:
 
+In the folder `xoops_lib`, copy the list of the XOOPS libraries:
+
 ```bash
 cd xoops_lib
 cp composer.dist.json composer.json
 cp composer.dist.lock composer.lock
-composer require tracy/tracy
 ```
 
-**Copy the two files first.** XOOPS ships `composer.dist.json`, not `composer.json`. Without
-`composer.json`, Composer takes Tracy for the only library that is wanted and deletes all
-libraries of XOOPS. The lock file keeps the versions that XOOPS was tested with. If you have
-your own `composer.json` there already, keep it and run only the last command.
+Open `composer.json` and add Tracy directly below `"require": {`:
 
-An update of XOOPS replaces the libraries. Copy the two files again after each update and
-install Tracy again. On Windows, use `copy` instead of `cp`.
+```json
+"tracy/tracy": "^2.13",
+```
+
+Then run Composer:
+
+```bash
+composer update tracy/tracy --no-dev
+```
+
+**Do not use `composer require` here without `composer.json`.** XOOPS ships only
+`composer.dist.json`. Composer would take Tracy for the only library that is wanted and
+delete all libraries of XOOPS. `composer update` refuses to work without `composer.json`, so
+it can do no harm. The lock file keeps the versions that XOOPS was tested with.
+
+If you have your own `composer.json` there already, keep it and only add the line. After an
+update of XOOPS, delete `composer.json` and `composer.lock` and do these steps again. On
+Windows, use `copy` instead of `cp`, and `cd /d` to change to another drive.
 
 **2. Install the module.** Extract this repository into `htdocs/modules/`, rename the
 directory to `xtracy`, and install it from Administration → Modules.

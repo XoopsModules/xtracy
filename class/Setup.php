@@ -30,31 +30,40 @@ final class Setup
         return 1 === preg_match('/const\s+(?:string\s+)?version\s*=\s*[\'"]([^\'"]+)/i', $code, $match) ? $match[1] : '?';
     }
 
+    /** The line for "require" in composer.json */
+    public const REQUIRE_LINE = '"tracy/tracy": "^2.13",';
+
     /**
-     * The commands that add Tracy to the libraries of XOOPS.
+     * The commands that add Tracy to the libraries of XOOPS: some before the line is added to composer.json, one after it.
      *
-     * XOOPS brings composer.dist.json, not composer.json. Without composer.json, Composer takes Tracy for
-     * the only library that is wanted and deletes all others. So the copies come first. The lock file
-     * keeps the versions that XOOPS was tested with.
+     * XOOPS brings composer.dist.json, not composer.json. "composer require" without composer.json takes Tracy for
+     * the only library that is wanted and deletes all others. "composer update" refuses to work without composer.json,
+     * so it can do no harm. The lock file keeps the versions that XOOPS was tested with.
      *
-     * @return list<string> empty when the folder has neither file; then there is no safe command
+     * The paths are complete, because "cd" in the command window of Windows does not change the drive.
+     *
+     * @return array{copy: list<string>, run: string}|null null when the folder has no list of the libraries
      */
-    public static function commands(string $vendor, string $copy = PHP_OS_FAMILY === 'Windows' ? 'copy' : 'cp'): array
+    public static function commands(string $vendor, bool $windows = PHP_OS_FAMILY === 'Windows'): ?array
     {
         $folder = dirname($vendor);
-        if ('' === $vendor || (! is_file($folder . '/composer.json') && ! is_file($folder . '/composer.dist.json'))) {
-            return [];
+        $own = is_file($folder . '/composer.json');
+        if ('' === $vendor || (! $own && ! is_file($folder . '/composer.dist.json'))) {
+            return null;
         }
-        $commands = ['cd "' . $folder . '"'];
-        if (! is_file($folder . '/composer.json')) {
-            $commands[] = $copy . ' composer.dist.json composer.json';
-            if (is_file($folder . '/composer.dist.lock') && ! is_file($folder . '/composer.lock')) {
-                $commands[] = $copy . ' composer.dist.lock composer.lock';
+        $path = static fn (string $file): string => '"' . ($windows ? str_replace('/', '\\', $folder . $file) : $folder . $file) . '"';
+        $copy = [];
+        $lock = is_file($folder . '/composer.lock');
+        if (! $own) {
+            $copy[] = ($windows ? 'copy ' : 'cp ') . $path('/composer.dist.json') . ' ' . $path('/composer.json');
+            if (is_file($folder . '/composer.dist.lock')) {
+                $copy[] = ($windows ? 'copy ' : 'cp ') . $path('/composer.dist.lock') . ' ' . $path('/composer.lock');
+                $lock = true;
             }
         }
-        $commands[] = 'composer require tracy/tracy';
 
-        return $commands;
+        // Without a lock file Composer cannot update one library alone
+        return ['copy' => $copy, 'run' => 'composer update ' . ($lock ? 'tracy/tracy ' : '') . '--no-dev --working-dir=' . $path('')];
     }
 
     /**
