@@ -226,7 +226,7 @@ class XtracyCorePreload extends XoopsPreloadItem
         }
 
         if (! class_exists(\Tracy\Debugger::class)) {
-            $message = 'tracy/tracy is present on disk but Tracy\\Debugger could not be autoloaded.';
+            $message = 'tracy/tracy is present on disk but ' . \Tracy\Debugger::class . ' could not be autoloaded.';
 
             return 'missing';
         }
