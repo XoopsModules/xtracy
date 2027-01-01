@@ -32,6 +32,7 @@ define('_MA_XTRACY_STEP_LIBRARY', 'The Tracy library is installed');
 define('_MA_XTRACY_STEP_LIBRARY_FIX', 'Add it to the libraries of XOOPS with Composer, on the computer with your site.');
 define('_MA_XTRACY_LIBRARY_COPY', 'Copy the list of the XOOPS libraries:');
 define('_MA_XTRACY_LIBRARY_OUTDATED', 'Your composer.json or composer.lock does not fit the installed libraries of XOOPS, for example because it is older. Composer would exchange the libraries. Put the old files aside and copy the present ones:');
+define('_MA_XTRACY_LIBRARY_STALE', 'Before you run Composer in %s again: composer.json or composer.lock there does not fit the installed libraries of XOOPS, for example after an update of XOOPS. Put both files aside, copy composer.dist.json and composer.dist.lock again, and add Tracy.');
 define('_MA_XTRACY_LIBRARY_LINE', 'Open composer.json in this folder and add this line directly below "require": {');
 define('_MA_XTRACY_LIBRARY_RUN', 'Run Composer:');
 define('_MA_XTRACY_LIBRARY_WARNING', 'Do not use "composer require" in this folder without composer.json. It would delete all libraries of XOOPS.');

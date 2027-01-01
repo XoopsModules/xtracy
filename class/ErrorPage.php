@@ -100,7 +100,7 @@ final class ErrorPage
         $this->queries[] = [
             'sql' => self::maskQuery($text($query['sql'] ?? '')),
             'ms' => is_numeric($query['query_time'] ?? null) ? 1000 * (float) $query['query_time'] : null,
-            'error' => trim($text($query['errno'] ?? '') . ' ' . $text($query['error'] ?? '')),
+            'error' => self::maskQuery(trim($text($query['errno'] ?? '') . ' ' . $text($query['error'] ?? ''))),
         ];
         if (count($this->queries) > self::SHOWN) {
             array_shift($this->queries);

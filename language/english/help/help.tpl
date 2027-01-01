@@ -35,6 +35,8 @@
 
     <ul>
         <li>install the Tracy library into your XOOPS library directory:
+            Is there already a <code>composer.json</code>? If it was made for the XOOPS version that you have now, keep it and
+            only add the line below. Rename an older one and its <code>composer.lock</code> first.
             <pre>cd xoops_lib
 cp composer.dist.json composer.json
 cp composer.dist.lock composer.lock</pre>

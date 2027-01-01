@@ -77,17 +77,22 @@ final class Setup
             }
         }
 
+        // With --no-dev, Composer would remove developer tools that are installed
+        $data = is_file($vendor . '/composer/installed.json') ? json_decode((string) file_get_contents($vendor . '/composer/installed.json'), true) : null;
+        $tools = $own && ! $outdated && is_array($data) && [] !== ($data['dev-package-names'] ?? []);
+
         // Without a lock file Composer cannot update one library alone
-        return ['outdated' => $outdated, 'copy' => $copy, 'run' => 'composer update ' . ($lock ? 'tracy/tracy ' : '') . '--no-dev --working-dir=' . $path('')];
+        return ['outdated' => $outdated, 'copy' => $copy, 'run' => 'composer update ' . ($lock ? 'tracy/tracy ' : '') . ($tools ? '' : '--no-dev ') . '--working-dir=' . $path('')];
     }
 
-    /** Are the installed libraries exactly those of this lock file? */
+    /** Are the installed libraries exactly those of this lock file? Tools from "require-dev" do not count. */
     public static function lockFits(string $lock, string $vendor): bool
     {
         $versions = static function (string $file): array {
             $data = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
             $packages = is_array($data) && is_array($data['packages'] ?? null) ? $data['packages'] : [];
-            $found = array_column($packages, 'version', 'name');
+            $tools = is_array($data) && is_array($data['dev-package-names'] ?? null) ? $data['dev-package-names'] : [];
+            $found = array_diff_key(array_column($packages, 'version', 'name'), array_flip($tools));
             ksort($found);
 
             return $found;

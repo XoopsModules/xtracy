@@ -61,6 +61,17 @@ final class SetupAndErrorPageTest extends TestCase
         self::assertSame(['outdated' => false, 'copy' => [], 'run' => 'composer update tracy/tracy --no-dev --working-dir="' . $this->dir . '"'], Setup::commands($vendor, false));
     }
 
+    public function testDeveloperToolsDoNotMakeTheListOld(): void
+    {
+        $vendor = $this->dir . '/vendor';
+        mkdir($vendor . '/composer');
+        file_put_contents($vendor . '/composer/installed.json', '{"packages":[{"name":"a/a","version":"1"},{"name":"tool/x","version":"9"}],"dev":true,"dev-package-names":["tool/x"]}');
+        file_put_contents($this->dir . '/composer.lock', '{"packages":[{"name":"a/a","version":"1"}],"packages-dev":[{"name":"tool/x","version":"9"}]}');
+        self::assertTrue(Setup::lockFits($this->dir . '/composer.lock', $vendor));
+        touch($this->dir . '/composer.json');
+        self::assertSame('composer update tracy/tracy --working-dir="' . $this->dir . '"', Setup::commands($vendor, false)['run'] ?? '', 'the tools stay');
+    }
+
     public function testAnOldListIsPutAside(): void
     {
         $vendor = $this->dir . '/vendor';

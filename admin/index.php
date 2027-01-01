@@ -82,6 +82,10 @@ if ($active) {
     }
     echo '</ol>';
 }
+$files = $steps['library'] ? Setup::commands($vendor) : null;
+if (null !== $files && $files['outdated']) {
+    echo '<p>' . $esc(sprintf(_MA_XTRACY_LIBRARY_STALE, dirname($vendor))) . '</p>';
+}
 echo '</div>';
 
 $moduleAdmin->displayIndex();
