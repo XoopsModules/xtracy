@@ -42,6 +42,7 @@ final class SetupAndErrorPageTest extends TestCase
 
         touch($this->dir . '/composer.dist.json');
         self::assertSame([
+            'outdated' => false,
             'copy' => ['cp "' . $this->dir . '/composer.dist.json" "' . $this->dir . '/composer.json"'],
             'run' => 'composer update --no-dev --working-dir="' . $this->dir . '"',
         ], Setup::commands($vendor, false));
@@ -54,8 +55,28 @@ final class SetupAndErrorPageTest extends TestCase
 
         // The developer's own list must not be overwritten
         touch($this->dir . '/composer.json');
-        touch($this->dir . '/composer.lock');
-        self::assertSame(['copy' => [], 'run' => 'composer update tracy/tracy --no-dev --working-dir="' . $this->dir . '"'], Setup::commands($vendor, false));
+        mkdir($vendor . '/composer');
+        file_put_contents($vendor . '/composer/installed.json', '{"packages":[{"name":"b/b","version":"2"},{"name":"a/a","version":"1"}]}');
+        file_put_contents($this->dir . '/composer.lock', '{"packages":[{"name":"a/a","version":"1"},{"name":"b/b","version":"2"}]}');
+        self::assertSame(['outdated' => false, 'copy' => [], 'run' => 'composer update tracy/tracy --no-dev --working-dir="' . $this->dir . '"'], Setup::commands($vendor, false));
+    }
+
+    public function testAnOldListIsPutAside(): void
+    {
+        $vendor = $this->dir . '/vendor';
+        mkdir($vendor . '/composer');
+        file_put_contents($vendor . '/composer/installed.json', '{"packages":[{"name":"a/a","version":"2"}]}');
+        foreach (['composer.json', 'composer.dist.json', 'composer.dist.lock'] as $file) {
+            touch($this->dir . '/' . $file);
+        }
+        file_put_contents($this->dir . '/composer.lock', '{"packages":[{"name":"a/a","version":"1"}]}');
+        $commands = Setup::commands($vendor, false);
+        self::assertIsArray($commands);
+        self::assertTrue($commands['outdated']);
+        self::assertSame(['mv', 'mv', 'cp', 'cp'], array_map(static fn (string $line): string => substr($line, 0, 2), $commands['copy']));
+        self::assertStringContainsString('composer.old.lock', $commands['copy'][1]);
+        self::assertFalse(Setup::lockFits($this->dir . '/missing.lock', $vendor));
+        self::assertFalse(Setup::lockFits($this->dir . '/composer.lock', $this->dir));
     }
 
     public function testTheVersionOfTheLibraryIsRead(): void
@@ -136,7 +157,7 @@ final class SetupAndErrorPageTest extends TestCase
     /** @return iterable<string, array{string, bool}> */
     public static function names(): iterable
     {
-        foreach (['XOOPS_DB_PASS', 'XOOPS_DB_SALT', 'pf_password', 'passwd', 'pass', 'XOOPS_TOKEN_REQUEST', 'api_key', 'xoopsUserPwd', 'remember_me', 'PHPSESSID'] as $name) {
+        foreach (['XOOPS_DB_PASS', 'XOOPS_DB_SALT', 'pf_password', 'passwd', 'pass', 'XOOPS_TOKEN_REQUEST', 'api_key', 'xoopsUserPwd', 'remember_me', 'PHPSESSID', 'Cookie', 'HTTP_COOKIE'] as $name) {
             yield $name => [$name, true];
         }
         foreach (['XOOPS_DB_NAME', 'XOOPS_URL', 'uname', 'passenger', 'compass_direction', 'keywords', 'session', 'sql'] as $name) {

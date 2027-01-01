@@ -72,7 +72,7 @@ if ($active) {
             echo '<p>' . $esc(null === $value ? $fix : sprintf($fix, $value)) . '</p>';
             if (null !== $commands) {
                 if ([] !== $commands['copy']) {
-                    echo '<p>' . $esc(_MA_XTRACY_LIBRARY_COPY) . '</p><pre>' . $esc(implode("\n", $commands['copy'])) . '</pre>';
+                    echo '<p>' . $esc($commands['outdated'] ? _MA_XTRACY_LIBRARY_OUTDATED : _MA_XTRACY_LIBRARY_COPY) . '</p><pre>' . $esc(implode("\n", $commands['copy'])) . '</pre>';
                 }
                 echo '<p>' . $esc(_MA_XTRACY_LIBRARY_LINE) . '</p><pre>' . $esc(Setup::REQUIRE_LINE) . '</pre><p>' . $esc(_MA_XTRACY_LIBRARY_RUN) . '</p><pre>' . $esc($commands['run']) . '</pre><p>'
                     . $esc(_MA_XTRACY_LIBRARY_WARNING) . '</p><p>' . $esc(_MA_XTRACY_LIBRARY_AGAIN) . '</p>';

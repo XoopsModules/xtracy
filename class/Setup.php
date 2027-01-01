@@ -42,28 +42,54 @@ final class Setup
      *
      * The paths are complete, because "cd" in the command window of Windows does not change the drive.
      *
-     * @return array{copy: list<string>, run: string}|null null when the folder has no list of the libraries
+     * An own composer.json is kept only when its lock file fits the installed libraries. One from an older XOOPS
+     * would exchange them for older versions.
+     *
+     * @return array{outdated: bool, copy: list<string>, run: string}|null null when the folder has no list of the libraries
      */
     public static function commands(string $vendor, bool $windows = PHP_OS_FAMILY === 'Windows'): ?array
     {
         $folder = dirname($vendor);
         $own = is_file($folder . '/composer.json');
-        if ('' === $vendor || (! $own && ! is_file($folder . '/composer.dist.json'))) {
+        $shipped = is_file($folder . '/composer.dist.json');
+        if ('' === $vendor || (! $own && ! $shipped)) {
             return null;
         }
         $path = static fn (string $file): string => '"' . ($windows ? str_replace('/', '\\', $folder . $file) : $folder . $file) . '"';
-        $copy = [];
+        $outdated = $own && $shipped && ! self::lockFits($folder . '/composer.lock', $vendor);
         $lock = is_file($folder . '/composer.lock');
-        if (! $own) {
+        $copy = [];
+        if ($outdated) {
+            foreach ($lock ? ['json', 'lock'] : ['json'] as $type) {
+                $copy[] = ($windows ? 'move ' : 'mv ') . $path('/composer.' . $type) . ' ' . $path('/composer.old.' . $type);
+            }
+        }
+        if ($outdated || ! $own) {
             $copy[] = ($windows ? 'copy ' : 'cp ') . $path('/composer.dist.json') . ' ' . $path('/composer.json');
-            if (is_file($folder . '/composer.dist.lock')) {
+            $lock = is_file($folder . '/composer.dist.lock');
+            if ($lock) {
                 $copy[] = ($windows ? 'copy ' : 'cp ') . $path('/composer.dist.lock') . ' ' . $path('/composer.lock');
-                $lock = true;
             }
         }
 
         // Without a lock file Composer cannot update one library alone
-        return ['copy' => $copy, 'run' => 'composer update ' . ($lock ? 'tracy/tracy ' : '') . '--no-dev --working-dir=' . $path('')];
+        return ['outdated' => $outdated, 'copy' => $copy, 'run' => 'composer update ' . ($lock ? 'tracy/tracy ' : '') . '--no-dev --working-dir=' . $path('')];
+    }
+
+    /** Are the installed libraries exactly those of this lock file? */
+    public static function lockFits(string $lock, string $vendor): bool
+    {
+        $versions = static function (string $file): array {
+            $data = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+            $packages = is_array($data) && is_array($data['packages'] ?? null) ? $data['packages'] : [];
+            $found = array_column($packages, 'version', 'name');
+            ksort($found);
+
+            return $found;
+        };
+        $installed = $versions($vendor . '/composer/installed.json');
+
+        return [] !== $installed && $installed === $versions($lock);
     }
 
     /**

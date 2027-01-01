@@ -42,7 +42,8 @@ cp composer.dist.lock composer.lock</pre>
             <pre>composer update tracy/tracy --no-dev</pre>
             Do not use <code>composer require</code> without <code>composer.json</code>: it deletes all libraries of XOOPS.
             The start page of this module shows the commands for your site.
-            Do the same again after each update of XOOPS.</li>
+            An older <code>composer.json</code> would exchange the libraries of XOOPS for older versions. So do the same
+            again after each update of XOOPS.</li>
         <li>download the distribution archive of your choice</li>
         <li>extract the archive into your system's modules directory</li>
         <li>rename the new directory to <code>xtracy</code></li>

@@ -67,9 +67,11 @@ composer update tracy/tracy --no-dev
 delete all libraries of XOOPS. `composer update` refuses to work without `composer.json`, so
 it can do no harm. The lock file keeps the versions that XOOPS was tested with.
 
-If you have your own `composer.json` there already, keep it and only add the line. After an
-update of XOOPS, delete `composer.json` and `composer.lock` and do these steps again. On
-Windows, use `copy` instead of `cp`, and `cd /d` to change to another drive.
+**Is there already a `composer.json`?** Keep it only if it was made for the XOOPS version that
+you have now. An older one makes Composer exchange the libraries of XOOPS for older versions.
+Then rename `composer.json` and `composer.lock` and start with the two copies. The same
+applies after each update of XOOPS. The start page of xTracy compares the files and shows
+the right commands for your site. On Windows, use `copy` instead of `cp`, and `cd /d` to change to another drive.
 
 You should end up with `xoops_lib/vendor/tracy/tracy`. The module finds it there without
 being told where to look; it also checks `class/libraries/vendor` for older layouts.

@@ -20,7 +20,7 @@ final class ErrorPage
     public const SHOWN = 200;
 
     /** Names of constants, parameters, session and cookie entries whose value nobody needs to find a fault */
-    private const SECRET = '/(?<!com)pass(?:w|_|$|phrase)|pwd|secret|salt|token|(?:api|private|license|encryption)_?key|credential|remember|autologin|sess(?:ion)?_?id$/i';
+    private const SECRET = '/(?<!com)pass(?:w|_|$|phrase)|pwd|secret|salt|token|(?:api|private|license|encryption)_?key|credential|remember|autologin|sess(?:ion)?_?id$|^(?:http_)?cookie$/i';
 
     private int $count = 0;
 
