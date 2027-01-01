@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 /**
- * xtracy — Tracy error screen provider for XOOPS 2.7.3+
+ * xtracy — Tracy error screen provider for XOOPS 2.7.7+
  *
  * You may not change or alter any portion of this comment or credits
  * of supporting developers from this source code or any supporting source code
@@ -119,7 +119,7 @@ class XtracyCorePreload extends XoopsPreloadItem
         require_once __DIR__ . '/../class/ErrorPage.php';
 
         $blueScreen = \Tracy\Debugger::getBlueScreen();
-        $blueScreen->scrubber = static fn (string $key): bool => \XoopsModules\Xtracy\ErrorPage::isSecret($key);
+        $blueScreen->scrubber = static fn (string $key, mixed $value): bool => \XoopsModules\Xtracy\ErrorPage::hides($key, $value);
 
         $logger = class_exists('XoopsLogger', false) ? \XoopsLogger::getInstance() : null;
         if (is_object($logger) && method_exists($logger, 'addLogger')) {

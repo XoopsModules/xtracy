@@ -74,7 +74,9 @@ final class SetupAndErrorPageTest extends TestCase
         self::assertIsArray($commands);
         self::assertTrue($commands['outdated']);
         self::assertSame(['mv', 'mv', 'cp', 'cp'], array_map(static fn (string $line): string => substr($line, 0, 2), $commands['copy']));
-        self::assertStringContainsString('composer.old.lock', $commands['copy'][1]);
+        self::assertStringContainsString('/composer.old.lock', $commands['copy'][1]);
+        touch($this->dir . '/composer.old.json');
+        self::assertStringContainsString('/composer.old2.json', Setup::commands($vendor, false)['copy'][0] ?? '', 'the first copy stays');
         self::assertFalse(Setup::lockFits($this->dir . '/missing.lock', $vendor));
         self::assertFalse(Setup::lockFits($this->dir . '/composer.lock', $this->dir));
     }
@@ -91,6 +93,7 @@ final class SetupAndErrorPageTest extends TestCase
     public function testTheSteps(): void
     {
         self::assertSame(['library' => false, 'owner' => false, 'permission' => true, 'config' => false], Setup::steps('', 'xwhoops', true, false));
+        self::assertFalse(Setup::steps('?', 'xtracy', true, true)['library'], 'the folder alone is not enough');
         self::assertSame(['library' => true, 'owner' => true, 'permission' => true, 'config' => true], Setup::steps('2.13.0', 'xtracy', true, true));
     }
 
@@ -148,6 +151,22 @@ final class SetupAndErrorPageTest extends TestCase
         self::assertStringContainsString('<td>250</td>', $panel['panel']);
     }
 
+    public function testCookiesAreHiddenWhateverTheirNameIs(): void
+    {
+        $_COOKIE['my_site'] = 'signed-in-as-7';
+        self::assertTrue(ErrorPage::hides('my_site', 'signed-in-as-7'));
+        self::assertFalse(ErrorPage::hides('my_site', 'another value'));
+        self::assertFalse(ErrorPage::hides('other', 'signed-in-as-7'));
+        self::assertFalse(ErrorPage::hides('missing', null));
+        unset($_COOKIE['my_site']);
+    }
+
+    public function testSecretsInQueriesAreHidden(): void
+    {
+        self::assertSame("UPDATE u SET pass = '***', uname = 'it\\'s me' WHERE `sess_id`='***' AND uid = 7", ErrorPage::maskQuery("UPDATE u SET pass = 'a\\'b''c', uname = 'it\\'s me' WHERE `sess_id`=\"xyz\" AND uid = 7"));
+        self::assertSame('SELECT 1', ErrorPage::maskQuery('SELECT 1'));
+    }
+
     #[DataProvider('names')]
     public function testSecretsAreKnownByTheirName(string $name, bool $secret): void
     {
@@ -157,7 +176,7 @@ final class SetupAndErrorPageTest extends TestCase
     /** @return iterable<string, array{string, bool}> */
     public static function names(): iterable
     {
-        foreach (['XOOPS_DB_PASS', 'XOOPS_DB_SALT', 'pf_password', 'passwd', 'pass', 'XOOPS_TOKEN_REQUEST', 'api_key', 'xoopsUserPwd', 'remember_me', 'PHPSESSID', 'Cookie', 'HTTP_COOKIE'] as $name) {
+        foreach (['XOOPS_DB_PASS', 'XOOPS_DB_SALT', 'pf_password', 'passwd', 'pass', 'XOOPS_TOKEN_REQUEST', 'api_key', 'xoopsUserPwd', 'remember_me', 'PHPSESSID', 'Cookie', 'HTTP_COOKIE', 'PHP_AUTH_PW', 'HTTP_AUTHORIZATION'] as $name) {
             yield $name => [$name, true];
         }
         foreach (['XOOPS_DB_NAME', 'XOOPS_URL', 'uname', 'passenger', 'compass_direction', 'keywords', 'session', 'sql'] as $name) {

@@ -20,7 +20,7 @@ final class ErrorPage
     public const SHOWN = 200;
 
     /** Names of constants, parameters, session and cookie entries whose value nobody needs to find a fault */
-    private const SECRET = '/(?<!com)pass(?:w|_|$|phrase)|pwd|secret|salt|token|(?:api|private|license|encryption)_?key|credential|remember|autologin|sess(?:ion)?_?id$|^(?:http_)?cookie$/i';
+    private const SECRET = '/(?<!com)pass(?:w|_|$|phrase)|pwd|secret|salt|token|(?:api|private|license|encryption)_?key|credential|remember|autologin|sess(?:ion)?_?id$|^(?:http_)?cookie$|authorization|_pw$/i';
 
     private int $count = 0;
 
@@ -30,6 +30,22 @@ final class ErrorPage
     public static function isSecret(string $name): bool
     {
         return 1 === preg_match(self::SECRET, $name) || $name === session_name();
+    }
+
+    /** Tracy asks this for each value that it shows. All cookies are hidden, whatever their name is. */
+    public static function hides(string $name, mixed $value): bool
+    {
+        return self::isSecret($name) || (is_string($value) && $value === ($_COOKIE[$name] ?? null));
+    }
+
+    /** Hide the text that is compared with, or written to, a column such as pass or sess_id. */
+    public static function maskQuery(string $sql): string
+    {
+        return (string) preg_replace_callback(
+            '/(`?(\w+)`?\s*(?:=|<>|!=|\blike\b)\s*)(\'(?:[^\'\\\\]|\\\\.|\'\')*\'|"(?:[^"\\\\]|\\\\.|"")*")/is',
+            static fn (array $match): string => self::isSecret($match[2]) ? $match[1] . "'***'" : $match[0],
+            $sql
+        );
     }
 
     /** @param iterable<mixed> $earlier the queries that XoopsLogger has kept so far */
@@ -82,7 +98,7 @@ final class ErrorPage
         $text = static fn (mixed $value): string => is_scalar($value) ? trim((string) $value) : '';
         ++$this->count;
         $this->queries[] = [
-            'sql' => $text($query['sql'] ?? ''),
+            'sql' => self::maskQuery($text($query['sql'] ?? '')),
             'ms' => is_numeric($query['query_time'] ?? null) ? 1000 * (float) $query['query_time'] : null,
             'error' => trim($text($query['errno'] ?? '') . ' ' . $text($query['error'] ?? '')),
         ];

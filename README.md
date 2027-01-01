@@ -33,7 +33,8 @@ bugs are visible in that panel.
 their time and their errors — which is where the real answer usually is.
 
 **Keeps your passwords to itself.** The values of passwords, tokens and keys are hidden on
-the error page, so you can share a screenshot more easily.
+the error page, and so are all cookies. Look at a screenshot before you share it: a query can
+still contain personal data.
 
 **`bdump()` instead of `echo`.** Send values to the debug bar rather than into your page,
 so inspecting a variable does not wreck the layout you are working on.

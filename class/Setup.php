@@ -59,9 +59,14 @@ final class Setup
         $outdated = $own && $shipped && ! self::lockFits($folder . '/composer.lock', $vendor);
         $lock = is_file($folder . '/composer.lock');
         $copy = [];
+        $old = '/composer.old';
         if ($outdated) {
+            // Never over a file that was put aside before
+            for ($i = 2; is_file($folder . $old . '.json') || is_file($folder . $old . '.lock'); ++$i) {
+                $old = '/composer.old' . $i;
+            }
             foreach ($lock ? ['json', 'lock'] : ['json'] as $type) {
-                $copy[] = ($windows ? 'move ' : 'mv ') . $path('/composer.' . $type) . ' ' . $path('/composer.old.' . $type);
+                $copy[] = ($windows ? 'move ' : 'mv ') . $path('/composer.' . $type) . ' ' . $path($old . '.' . $type);
             }
         }
         if ($outdated || ! $own) {
@@ -99,6 +104,6 @@ final class Setup
      */
     public static function steps(string $version, string $owner, bool $permission, bool $config): array
     {
-        return ['library' => '' !== $version, 'owner' => in_array($owner, ['xtracy', 'tracy'], true), 'permission' => $permission, 'config' => $config];
+        return ['library' => ! in_array($version, ['', '?'], true), 'owner' => in_array($owner, ['xtracy', 'tracy'], true), 'permission' => $permission, 'config' => $config];
     }
 }
