@@ -1,6 +1,6 @@
 ![alt XOOPS CMS](https://xoops.org/images/logo.png)
 
-## xTracy module for [XOOPS CMS 2.7.3+](https://xoops.org)
+## xTracy module for [XOOPS CMS 2.7.7+](https://xoops.org)
 
 [![XOOPS CMS Module](https://img.shields.io/badge/XOOPS%20CMS-Module-blue.svg)](https://xoops.org)
 [![Software License](https://img.shields.io/badge/license-GPL-brightgreen.svg?style=flat)](http://www.gnu.org/licenses/gpl-2.0.html)
@@ -29,8 +29,11 @@ scope — so the next thing you do is fix it, rather than add a `var_dump` and r
 included files and server state sit alongside the stack trace. Most "works on my machine"
 bugs are visible in that panel.
 
-**Shows your SQL.** With XoopsLogger enabled, the queries that ran appear in the same
-screen — which is where the real answer usually is.
+**Shows your SQL.** The section "Database queries" lists the queries of the request with
+their time and their errors — which is where the real answer usually is.
+
+**Keeps your passwords to itself.** The values of passwords, tokens and keys are hidden on
+the error page, so you can share a screenshot more easily.
 
 **`bdump()` instead of `echo`.** Send values to the debug bar rather than into your page,
 so inspecting a variable does not wreck the layout you are working on.
@@ -56,7 +59,7 @@ This module is that answer for Tracy. Its owner token is its own dirname, `xtrac
 
 ## Requirements
 
-- **XOOPS 2.7.3 or later.** A hard requirement: the module is nothing but an answer to the
+- **XOOPS 2.7.7 or later.** A hard requirement: the module is nothing but an answer to the
   core's `core.debug.errorscreen` event, so on an older core it would install and do
   nothing. Installation checks for the event itself and refuses with an explanation if the
   core does not provide it — a version number cannot express a capability.
@@ -70,8 +73,18 @@ module:
 
 ```bash
 cd xoops_lib
+cp composer.dist.json composer.json
+cp composer.dist.lock composer.lock
 composer require tracy/tracy
 ```
+
+**Copy the two files first.** XOOPS ships `composer.dist.json`, not `composer.json`. Without
+`composer.json`, Composer takes Tracy for the only library that is wanted and deletes all
+libraries of XOOPS. The lock file keeps the versions that XOOPS was tested with. If you have
+your own `composer.json` there already, keep it and run only the last command.
+
+An update of XOOPS replaces the libraries. Copy the two files again after each update and
+install Tracy again. On Windows, use `copy` instead of `cp`.
 
 **2. Install the module.** Extract this repository into `htdocs/modules/`, rename the
 directory to `xtracy`, and install it from Administration → Modules.
@@ -86,7 +99,8 @@ allowed to see Tracy. Webmasters are the usual answer.
 'enabled' => true,
 ```
 
-That is the whole setup. `error_screen` ships as `'auto'`, meaning "the first error-screen
+That is the whole setup. The start page of the module in the administration shows what is done
+and what is still to do. `error_screen` ships as `'auto'`, meaning "the first error-screen
 module installed", and installing this module recorded it as that owner.
 
 > **Admin → Preferences → Debug Mode does not activate the error screen**, deliberately.

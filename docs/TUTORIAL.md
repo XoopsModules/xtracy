@@ -18,7 +18,7 @@ What that buys you, concretely:
   several frames above where the exception surfaced.
 - **The request beside the error.** Parameters, session, constants, included files. Most
   "works on my machine" bugs are visible right there.
-- **Your SQL too**, if XoopsLogger is enabled — usually where the answer actually is.
+- **Your SQL too**, with time and errors — usually where the answer actually is.
 - **`bdump()` instead of `echo`.** Send a value to the debug bar rather than into the page,
   so inspecting a variable does not wreck the layout you are building.
 - **It cannot leak.** Tracy shows source, paths and superglobals, so it appears only for an
@@ -33,7 +33,7 @@ accident.
 ---
 
 The rest of this document is a working tutorial: install the library, switch Tracy on,
-break something on purpose, and read what comes back. It assumes a XOOPS 2.7.3+ development
+break something on purpose, and read what comes back. It assumes a XOOPS 2.7.7+ development
 site you are willing to break. Do not follow it on a live one.
 
 ---
@@ -44,8 +44,18 @@ Tracy is not shipped with the module. It goes where the site keeps its other lib
 
 ```
 cd /path/to/your/site/xoops_lib
+cp composer.dist.json composer.json
+cp composer.dist.lock composer.lock
 composer require tracy/tracy
 ```
+
+**Copy the two files first.** XOOPS ships `composer.dist.json`, not `composer.json`. Without
+`composer.json`, Composer takes Tracy for the only library that is wanted and deletes all
+libraries of XOOPS. The lock file keeps the versions that XOOPS was tested with. If you have
+your own `composer.json` there already, keep it and run only the last command.
+
+An update of XOOPS replaces the libraries. Copy the two files again after each update and
+install Tracy again. On Windows, use `copy` instead of `cp`.
 
 You should end up with `xoops_lib/vendor/tracy/tracy`. The module finds it there without
 being told where to look; it also checks `class/libraries/vendor` for older layouts.
@@ -118,8 +128,9 @@ Four regions, and they answer different questions:
 | Call stack | How the request reached that line — click a frame to see its code |
 | Environment | What the request looked like: parameters, session, constants, included files |
 
-If XoopsLogger is enabled, the SQL it recorded appears in the environment section too,
-which is often where the real answer is.
+The section "Database queries" lists the queries of the request, the newest 200, with time
+and errors. That is often where the real answer is. The values of passwords, tokens and keys
+are hidden on the whole page.
 
 ## 7. Dumping values
 
@@ -139,7 +150,9 @@ own check — `function_exists('bdump')` for `bdump()`, `function_exists('dump')
 
 ## When Tracy does not appear
 
-The site tells you why rather than leaving you to guess. XOOPS publishes four constants on
+Open the start page of xTracy in the administration: it shows what is still to do.
+
+The site tells you why, too. XOOPS publishes four constants on
 every request:
 
 | Constant | Meaning |

@@ -21,3 +21,21 @@ define('_MA_XTRACY_PERMISSION_GROUPS', 'Select groups that may use xTracy');
 define('_MA_XTRACY_FORM_SUBMIT', 'Save');
 define('_MA_XTRACY_FORM_PROCESSED', 'Permissions updated.');
 define('_MA_XTRACY_PERMISSION_SAVE_FAILED', 'The permissions could not be saved. Please try again.');
+
+// Check list on the start page
+define('_MA_XTRACY_ACTIVE', 'Tracy %s is active. Errors are shown on its page, for you only.');
+define('_MA_XTRACY_TODO', 'Tracy is not active yet. What is still to do:');
+define('_MA_XTRACY_INACTIVE', 'Everything is set up, but Tracy is not active. XOOPS says:');
+define('_MA_XTRACY_DONE', 'Done');
+define('_MA_XTRACY_OPEN', 'To do');
+define('_MA_XTRACY_STEP_LIBRARY', 'The Tracy library is installed');
+define('_MA_XTRACY_STEP_LIBRARY_FIX', 'Add it to the libraries of XOOPS. Run these commands on the computer with your site. You need Composer.');
+define('_MA_XTRACY_LIBRARY_WARNING', 'Never run Composer in this folder without composer.json. It would delete all libraries of XOOPS.');
+define('_MA_XTRACY_LIBRARY_AGAIN', 'After each update of XOOPS: copy the files again and install Tracy again.');
+define('_MA_XTRACY_LIBRARY_NO_LIST', 'The file composer.dist.json of XOOPS is missing beside the folder vendor. Copy it from the XOOPS package first. Do not run Composer without it.');
+define('_MA_XTRACY_STEP_OWNER', 'This module is responsible for the error page');
+define('_MA_XTRACY_STEP_OWNER_FIX', 'At the moment it is "%s". Deactivate that module and update this one, or name xtracy in debug.php under error_screen.');
+define('_MA_XTRACY_STEP_PERMISSION', 'You have the permission to see it');
+define('_MA_XTRACY_STEP_PERMISSION_FIX', 'Select your group under Permissions.');
+define('_MA_XTRACY_STEP_CONFIG', 'Debugging is switched on in debug.php');
+define('_MA_XTRACY_STEP_CONFIG_FIX', 'In the folder %s, copy debug.dist.php to debug.php. It must contain the line \'enabled\' => true. This works only on the server, because the error page shows code and settings. Delete debug.php before the site goes live.');

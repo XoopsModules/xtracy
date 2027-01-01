@@ -18,7 +18,7 @@ WHAT THIS IS, AND WHY YOU WOULD WANT IT
     - a call stack you can click through, frame by frame, with the code for each
     - the request beside the error: parameters, session, constants, included
       files
-    - your SQL too, if XoopsLogger is enabled -- usually where the answer is
+    - your SQL too, with time and errors -- usually where the answer is
     - bdump() sends a value to the debug bar instead of into your page, so
       inspecting a variable does not wreck the layout you are building
 
@@ -38,12 +38,11 @@ WHAT THIS IS, AND WHY YOU WOULD WANT IT
 
 REQUIREMENTS
 
-  XOOPS 2.7.3 or later.  This is a hard requirement, not a recommendation.  The
+  XOOPS 2.7.7 or later.  This is a hard requirement, not a recommendation.  The
   whole module is an answer to the core's core.debug.errorscreen event, so on an
   older core it would install and then do nothing at all.  Installation checks
   for the event itself and refuses with an explanation if the core does not
-  provide it -- a version number cannot express a capability, and the seam landed
-  during 2.7.3's own development, so even a 2.7.3 install may predate it.
+  provide it -- a version number cannot express a capability.
 
   PHP 8.2 or later.
 
@@ -55,7 +54,18 @@ REQUIREMENTS
   Tracy lives with the site's other libraries, not inside this module:
 
       cd xoops_lib
+      cp composer.dist.json composer.json
+      cp composer.dist.lock composer.lock
       composer require tracy/tracy
+
+  Copy the two files first.  XOOPS ships composer.dist.json, not composer.json.
+  Without composer.json, Composer takes Tracy for the only library that is
+  wanted and deletes all libraries of XOOPS.  The lock file keeps the versions
+  that XOOPS was tested with.  If you have your own composer.json there already,
+  keep it and run only the last command.
+
+  An update of XOOPS replaces the libraries.  Copy the two files again after
+  each update and install Tracy again.  On Windows, use copy instead of cp.
 
   You should end up with xoops_lib/vendor/tracy/tracy.  The module finds it
   without being told where to look, and also checks class/libraries/vendor for
@@ -102,6 +112,9 @@ REQUIREMENTS
 
 
 VERIFYING
+
+  The start page of xTracy in the administration shows what is done and what is
+  still to do.
 
   Load any page as a member of a permitted group; Tracy's debug bar should
   appear.  If it does not, the site says why rather than leaving you guessing --
