@@ -40,10 +40,28 @@ jobs:
           git archive --format=zip --prefix="${NAME}/" -o "$ZIP" HEAD
           echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
 
+      # A release that was written as a draft keeps its text. Only an empty one gets automatic notes.
+      - name: Look for an existing text
+        id: text
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # Automatic notes only when it is certain that there is no text. After an error the text stays.
+          FOUND=true
+          if BODY="$(gh release view "$GITHUB_REF_NAME" --json body --jq '.body // ""' 2>"$RUNNER_TEMP/error")"; then
+            if [ -z "$BODY" ]; then FOUND=false; fi
+          elif grep -q "release not found" "$RUNNER_TEMP/error"; then
+            FOUND=false
+          else
+            echo "::warning::Could not read the release, so no automatic notes are made: $(cat "$RUNNER_TEMP/error")"
+          fi
+          echo "found=$FOUND" >> "$GITHUB_OUTPUT"
+
       - name: Create / update GitHub Release
         uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           files: ${{ steps.archive.outputs.zip }}
           # A version such as v1.5.0-Beta1 must not become "Latest"
           prerelease: ${{ contains(github.ref_name, '-') }}
-          generate_release_notes: true
+          generate_release_notes: ${{ steps.text.outputs.found != 'true' }}
