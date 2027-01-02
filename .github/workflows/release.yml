@@ -47,8 +47,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          BODY="$(gh release view "$GITHUB_REF_NAME" --json body --jq .body 2>/dev/null || true)"
-          if [ -n "$BODY" ]; then echo "found=true" >> "$GITHUB_OUTPUT"; else echo "found=false" >> "$GITHUB_OUTPUT"; fi
+          # Automatic notes only when it is certain that there is no text. After an error the text stays.
+          FOUND=true
+          if BODY="$(gh release view "$GITHUB_REF_NAME" --json body --jq '.body // ""' 2>"$RUNNER_TEMP/error")"; then
+            if [ -z "$BODY" ]; then FOUND=false; fi
+          elif grep -q "release not found" "$RUNNER_TEMP/error"; then
+            FOUND=false
+          else
+            echo "::warning::Could not read the release, so no automatic notes are made: $(cat "$RUNNER_TEMP/error")"
+          fi
+          echo "found=$FOUND" >> "$GITHUB_OUTPUT"
 
       - name: Create / update GitHub Release
         uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
