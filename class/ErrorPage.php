@@ -20,7 +20,7 @@ final class ErrorPage
     public const SHOWN = 200;
 
     /** Names of constants, parameters, session and cookie entries whose value nobody needs to find a fault */
-    private const SECRET = '/(?<!com)pass(?:w|_|$|phrase)|pwd|secret|salt|token|(?:api|private|license|encryption)_?key|credential|remember|autologin|sess(?:ion)?_?id$|^(?:http_|set-)?cookie$|authorization|_pw$/i';
+    private const SECRET = '/(?<!com)pass(?:w|_|$|phrase)|pwd|secret|salt|token|(?:api|private|license|encryption)_?key|credential|remember|autologin|sess(?:ion)?_?(?:id|data)$|^(?:http_|set-)?cookie$|authorization|_pw$/i';
 
     /** Shown in place of a text that could not be searched for secrets */
     private const UNCHECKED = '(not shown)';
@@ -49,14 +49,61 @@ final class ErrorPage
             && ($value === ($_COOKIE[$name] ?? null) || self::maskQuery($value) !== $value || self::maskAddress($value) !== $value);
     }
 
-    /** Hide the value of parameters such as token in an address or a query string, with the same mark as Tracy. */
+    /** Hide the password of user:password@host and the value of parameters such as token in an address, with the same mark as Tracy. */
     public static function maskAddress(string $address): string
     {
         return preg_replace_callback(
             '/((?:^|[?&])([^?&=\s]++)=)[^&#\s]++/',
             static fn (array $match): string => self::isSecret(urldecode($match[2])) ? $match[1] . '*****' : $match[0],
-            $address
+            preg_replace('#(://[^\s/:@]*+:)[^\s/@]++(?=@)#', '${1}*****', $address) ?? self::UNCHECKED
         ) ?? self::UNCHECKED;
+    }
+
+    /** Hide the values that an INSERT or REPLACE writes to a column such as pass or sess_id. */
+    private static function maskInsert(string $sql): string
+    {
+        if (1 !== preg_match('/^\s*+(?:INSERT|REPLACE)\b[^(]*+\(([^()]*+)\)\s*+VALUES?\s*+/i', $sql, $head)) {
+            return $sql;
+        }
+        $secret = [];
+        foreach (explode(',', $head[1]) as $i => $name) {
+            if (self::isSecret(trim($name, " \t\r\n`\""))) {
+                $secret[$i] = true;
+            }
+        }
+        if ([] === $secret) {
+            return $sql;
+        }
+
+        $values = substr($sql, strlen($head[0]));
+        preg_match_all('/\'(?:[^\'\\\\]++|\\\\.|\'\')*+\'|"(?:[^"\\\\]++|\\\\.|"")*+"|[(),]|[^\'"(),]++/s', $values, $parts);
+        if (implode('', $parts[0]) !== $values) {
+            return self::UNCHECKED;
+        }
+        $depth = $column = $read = 0;
+        $hidden = false;
+        $masked = $head[0];
+        foreach ($parts[0] as $part) {
+            if (0 === $depth && 1 === preg_match('/\S/', $part) && ! in_array($part, ['(', ','], true)) {
+                // What follows the values, such as ON DUPLICATE KEY UPDATE
+                return $masked . substr($values, $read);
+            }
+            $read += strlen($part);
+            $depth += ['(' => 1, ')' => -1][$part] ?? 0;
+            if (('(' === $part && 1 === $depth) || (')' === $part && 0 === $depth)) {
+                $column = 0;
+                $hidden = false;
+            } elseif (',' === $part && 1 === $depth) {
+                ++$column;
+                $hidden = false;
+            } elseif ($depth > 0 && isset($secret[$column]) && ($hidden || '' !== trim($part))) {
+                $part = $hidden ? '' : substr($part, 0, strspn($part, " \t\r\n")) . "'***'";
+                $hidden = true;
+            }
+            $masked .= $part;
+        }
+
+        return $masked;
     }
 
     /** Hide the text that is compared with, or written to, a column such as pass or sess_id. */
@@ -65,7 +112,7 @@ final class ErrorPage
         return preg_replace_callback(
             '/((?<!\w)(\w++)`?\s*+(?:=|<>|!=|\blike\b)\s*+)(\'(?:[^\'\\\\]++|\\\\.|\'\')*+\'|"(?:[^"\\\\]++|\\\\.|"")*+")/is',
             static fn (array $match): string => self::isSecret($match[2]) ? $match[1] . "'***'" : $match[0],
-            $sql
+            self::maskInsert($sql)
         ) ?? self::UNCHECKED;
     }
 
@@ -117,11 +164,18 @@ final class ErrorPage
     private function add(array $query): void
     {
         $text = static fn (mixed $value): string => is_scalar($value) ? trim((string) $value) : '';
+        $sql = $text($query['sql'] ?? '');
+        $masked = self::maskQuery($sql);
+        $error = self::maskQuery(trim($text($query['errno'] ?? '') . ' ' . $text($query['error'] ?? '')));
+        if ($masked !== $sql) {
+            // The database quotes a part of the query or a value in its message
+            $error = preg_replace("/(\\b(?:near|entry|value:?)) '.*?'(?= at line| for |\$)/s", "\$1 '***'", $error) ?? self::UNCHECKED;
+        }
         ++$this->count;
         $this->queries[] = [
-            'sql' => self::maskQuery($text($query['sql'] ?? '')),
+            'sql' => $masked,
             'ms' => is_numeric($query['query_time'] ?? null) ? 1000 * (float) $query['query_time'] : null,
-            'error' => self::maskQuery(trim($text($query['errno'] ?? '') . ' ' . $text($query['error'] ?? ''))),
+            'error' => $error,
         ];
         if (count($this->queries) > self::SHOWN) {
             array_shift($this->queries);
