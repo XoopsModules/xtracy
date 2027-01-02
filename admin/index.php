@@ -31,7 +31,8 @@ $esc = static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES | 
 $vendor = Setup::vendor();
 $version = Setup::libraryVersion($vendor);
 $owner = defined('XOOPS_ERROR_SCREEN_OWNER') ? (string) constant('XOOPS_ERROR_SCREEN_OWNER') : 'core';
-if ('core' === $owner && function_exists('xoops_getRecordedErrorScreenOwner')) {
+$pinned = defined('XOOPS_ERROR_SCREEN_SOURCE') && 'config' === constant('XOOPS_ERROR_SCREEN_SOURCE');
+if ('core' === $owner && ! $pinned && function_exists('xoops_getRecordedErrorScreenOwner')) {
     // Without debug.php, XOOPS says "core", although a module is recorded
     $recorded = xoops_getRecordedErrorScreenOwner();
     $owner = '' === $recorded ? $owner : $recorded;

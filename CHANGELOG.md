@@ -12,6 +12,18 @@ All notable changes to the xTracy module are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses semantic versioning.
 
+## [1.0.0-Beta3] - 2027-01-01
+
+### Changed
+
+- A text that contains a password, a token or a key is hidden, too: a query or an address that was passed to a function, or that is stored in the session. So is the header `Set-Cookie`.
+- Values that an `INSERT` writes to columns such as `pass` or `sess_id`, and the password in an address such as `mysql://user:password@host`, are hidden.
+
+### Fixed
+
+- The section "Database queries" shows long queries, for example when a long article is saved. Before, they were empty.
+- The check list respects `'error_screen' => 'core'` in `debug.php`.
+
 ## [1.0.0-Beta2] - 2027-01-01
 
 ### Added

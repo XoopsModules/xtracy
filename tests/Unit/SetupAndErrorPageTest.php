@@ -172,6 +172,59 @@ final class SetupAndErrorPageTest extends TestCase
         unset($_COOKIE['my_site']);
     }
 
+    public function testLongTextsAreShownComplete(): void
+    {
+        foreach ([str_repeat('a', 300000), str_repeat("it\\'s ", 50000), str_repeat('<a href="x.php?a=1&b=2">t</a>', 10000)] as $body) {
+            $query = "UPDATE t SET body='" . $body . "', pass='%s' WHERE id=1";
+            self::assertTrue(str_replace('%s', '***', $query) === ErrorPage::maskQuery(str_replace('%s', 'secret', $query)));
+            self::assertTrue($body === ErrorPage::maskQuery($body));
+            self::assertTrue($body === ErrorPage::maskAddress($body));
+        }
+    }
+
+    public function testTextsWithSecretsAreHidden(): void
+    {
+        foreach (["UPDATE u SET pass='x' WHERE uid=1", '/user.php?op=a&token=abc', 'https://localhost/a.php?XOOPS_TOKEN_REQUEST=abc#x', 'my_site=1&api_key=abc'] as $text) {
+            self::assertTrue(ErrorPage::hides('text', $text), $text);
+        }
+        foreach (["SELECT uname FROM u WHERE uid='1'", '/user.php?op=a&id=7', 'token', '', 'a = b', 7, null, ['x']] as $value) {
+            self::assertFalse(ErrorPage::hides('text', $value));
+        }
+        self::assertTrue(ErrorPage::hides('Set-Cookie', 'my_site=abc'));
+    }
+
+    public function testSecretsInInsertsAreHidden(): void
+    {
+        self::assertSame(
+            "INSERT INTO `u` (uname, `pass`, email) VALUES ('a,(b', '***', 'x@y.z'), ('it''s', '***', NOW()) ON DUPLICATE KEY UPDATE pass=VALUES(pass), uname='c'",
+            ErrorPage::maskQuery("INSERT INTO `u` (uname, `pass`, email) VALUES ('a,(b', 'x\\'),(y', 'x@y.z'), ('it''s', CONCAT('p', 'q'), NOW()) ON DUPLICATE KEY UPDATE pass=VALUES(pass), uname='c'")
+        );
+        self::assertSame("INSERT INTO s (sess_id, sess_data) VALUES ('***', '***')", ErrorPage::maskQuery("INSERT INTO s (sess_id, sess_data) VALUES ('abc', 'token|s:3')"));
+        foreach (["INSERT INTO t (a, b) VALUES ('pass', 1)", 'INSERT INTO t SELECT a FROM b', "REPLACE INTO t VALUES ('a')"] as $query) {
+            self::assertSame($query, ErrorPage::maskQuery($query));
+        }
+        self::assertStringNotContainsString('open', ErrorPage::maskQuery("INSERT INTO u (pass) VALUES ('open"));
+        $long = str_repeat('x', 300000);
+        self::assertTrue("INSERT INTO t (body, pass) VALUES ('" . $long . "', '***')" === ErrorPage::maskQuery("INSERT INTO t (body, pass) VALUES ('" . $long . "', 'a')"));
+    }
+
+    public function testThePasswordInAnAddressIsHidden(): void
+    {
+        self::assertStringNotContainsString('geheim', ErrorPage::maskAddress('mysql://root:geheim@localhost:3306/db'));
+        self::assertSame('http://localhost:80/a@b', ErrorPage::maskAddress('http://localhost:80/a@b'));
+    }
+
+    public function testErrorsDoNotRepeatASecret(): void
+    {
+        $page = new ErrorPage();
+        $page->log('error', '', ['channel' => 'Queries', 'sql' => "SELECT * FROM u WHRE pass='geheim'", 'errno' => 1064, 'error' => "You have an error near 'pass='geheim'' at line 1"]);
+        $page->log('error', '', ['channel' => 'Queries', 'sql' => "SELECT 1 FRM 'sichtbar'", 'errno' => 1064, 'error' => "You have an error near 'sichtbar' at line 1"]);
+        $html = $page->panel(null)['panel'] ?? '';
+        self::assertStringNotContainsString('geheim', $html);
+        self::assertStringContainsString('1064', $html);
+        self::assertStringContainsString('near &#039;sichtbar&#039; at line 1', $html);
+    }
+
     public function testSecretsInQueriesAreHidden(): void
     {
         self::assertSame("UPDATE u SET pass = '***', uname = 'it\\'s me' WHERE `sess_id`='***' AND uid = 7", ErrorPage::maskQuery("UPDATE u SET pass = 'a\\'b''c', uname = 'it\\'s me' WHERE `sess_id`=\"xyz\" AND uid = 7"));

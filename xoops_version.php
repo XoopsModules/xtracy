@@ -16,9 +16,9 @@ defined('XOOPS_ROOT_PATH') || exit('Restricted access');
 $modversion = [];
 
 $modversion['name']          = _MI_XTRACY_NAME;
-$modversion['version']       = '1.0.0-Beta2';
-$modversion['module_status'] = 'Beta2';
-$modversion['status']        = 'Beta2';
+$modversion['version']       = '1.0.0-Beta3';
+$modversion['module_status'] = 'Beta3';
+$modversion['status']        = 'Beta3';
 $modversion['release_date']  = '2027/01/01';
 $modversion['description']   = _MI_XTRACY_DESC;
 $modversion['author']        = 'Michael Beck';

@@ -149,6 +149,7 @@ Four regions, and they answer different questions:
 The section "Database queries" lists the queries of the request, the newest 200, with time
 and errors. That is often where the real answer is. The values of passwords, tokens and keys
 are hidden on the whole page.
+Queries that ran before XOOPS handed over to Tracy are included only while the debug mode of XOOPS is on.
 
 ## 7. Dumping values
 
