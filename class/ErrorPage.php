@@ -20,7 +20,10 @@ final class ErrorPage
     public const SHOWN = 200;
 
     /** Names of constants, parameters, session and cookie entries whose value nobody needs to find a fault */
-    private const SECRET = '/(?<!com)pass(?:w|_|$|phrase)|pwd|secret|salt|token|(?:api|private|license|encryption)_?key|credential|remember|autologin|sess(?:ion)?_?id$|^(?:http_)?cookie$|authorization|_pw$/i';
+    private const SECRET = '/(?<!com)pass(?:w|_|$|phrase)|pwd|secret|salt|token|(?:api|private|license|encryption)_?key|credential|remember|autologin|sess(?:ion)?_?id$|^(?:http_|set-)?cookie$|authorization|_pw$/i';
+
+    /** Shown in place of a text that could not be searched for secrets */
+    private const UNCHECKED = '(not shown)';
 
     private int $count = 0;
 
@@ -32,20 +35,38 @@ final class ErrorPage
         return 1 === preg_match(self::SECRET, $name) || $name === session_name();
     }
 
-    /** Tracy asks this for each value that it shows. All cookies are hidden, whatever their name is. */
+    /**
+     * Tracy asks this for each value that it shows. All cookies are hidden, whatever their name is,
+     * and so is a text that contains a secret: a query, or an address with a token.
+     */
     public static function hides(string $name, mixed $value): bool
     {
-        return self::isSecret($name) || (is_string($value) && $value === ($_COOKIE[$name] ?? null));
+        if (self::isSecret($name)) {
+            return true;
+        }
+
+        return is_string($value)
+            && ($value === ($_COOKIE[$name] ?? null) || self::maskQuery($value) !== $value || self::maskAddress($value) !== $value);
+    }
+
+    /** Hide the value of parameters such as token in an address or a query string, with the same mark as Tracy. */
+    public static function maskAddress(string $address): string
+    {
+        return preg_replace_callback(
+            '/((?:^|[?&])([^?&=\s]++)=)[^&#\s]++/',
+            static fn (array $match): string => self::isSecret(urldecode($match[2])) ? $match[1] . '*****' : $match[0],
+            $address
+        ) ?? self::UNCHECKED;
     }
 
     /** Hide the text that is compared with, or written to, a column such as pass or sess_id. */
     public static function maskQuery(string $sql): string
     {
-        return (string) preg_replace_callback(
-            '/(`?(\w+)`?\s*(?:=|<>|!=|\blike\b)\s*)(\'(?:[^\'\\\\]|\\\\.|\'\')*\'|"(?:[^"\\\\]|\\\\.|"")*")/is',
+        return preg_replace_callback(
+            '/((?<!\w)(\w++)`?\s*+(?:=|<>|!=|\blike\b)\s*+)(\'(?:[^\'\\\\]++|\\\\.|\'\')*+\'|"(?:[^"\\\\]++|\\\\.|"")*+")/is',
             static fn (array $match): string => self::isSecret($match[2]) ? $match[1] . "'***'" : $match[0],
             $sql
-        );
+        ) ?? self::UNCHECKED;
     }
 
     /** @param iterable<mixed> $earlier the queries that XoopsLogger has kept so far */

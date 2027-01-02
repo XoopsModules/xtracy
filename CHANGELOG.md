@@ -12,6 +12,16 @@ All notable changes to the xTracy module are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses semantic versioning.
 
+## [1.0.0-Beta3] - 2027-01-01
+
+### Changed
+
+- A text that contains a password, a token or a key is hidden, too: a query or an address that was passed to a function, or that is stored in the session. So is the header `Set-Cookie`.
+
+### Fixed
+
+- The section "Database queries" shows long queries, for example when a long article is saved. Before, they were empty.
+
 ## [1.0.0-Beta2] - 2027-01-01
 
 ### Added
